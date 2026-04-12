@@ -1,0 +1,23 @@
+red
+blue
+black
+white
+silver
+grey
+gray
+green
+yellow
+orange
+brown
+beige
+gold
+purple
+pink
+maroon
+navy
+teal
+charcoal
+champagne
+pearl white
+midnight black
+racing red

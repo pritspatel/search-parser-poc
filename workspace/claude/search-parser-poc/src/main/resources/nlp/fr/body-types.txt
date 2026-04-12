@@ -1,0 +1,12 @@
+SUV
+berline
+hayon
+coupé
+cabriolet
+camionnette
+fourgonnette
+break
+monospace
+pick-up
+crossover
+roadster

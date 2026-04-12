@@ -1,0 +1,12 @@
+SUV
+sedã
+hatchback
+coupê
+conversível
+caminhonete
+furgão
+minivan
+perua
+crossover
+pick-up
+roadster

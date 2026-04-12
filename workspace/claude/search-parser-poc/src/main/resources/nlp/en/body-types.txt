@@ -1,0 +1,14 @@
+SUV
+sedan
+hatchback
+coupe
+convertible
+truck
+van
+minivan
+wagon
+pickup
+crossover
+estate
+cabriolet
+roadster

@@ -1,0 +1,26 @@
+rojo
+roja
+azul
+negro
+negra
+blanco
+blanca
+plateado
+plateada
+gris
+verde
+amarillo
+amarilla
+naranja
+marrón
+beige
+dorado
+dorada
+morado
+morada
+rosa
+granate
+marino
+antracita
+champán
+blanco perla

@@ -1,0 +1,12 @@
+SUV
+sedán
+hatchback
+coupé
+descapotable
+camioneta
+furgoneta
+monovolumen
+break
+crossover
+pick-up
+roadster

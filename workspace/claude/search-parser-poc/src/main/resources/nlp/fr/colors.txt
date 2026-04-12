@@ -1,0 +1,27 @@
+rouge
+bleu
+bleue
+noir
+noire
+blanc
+blanche
+argent
+gris
+grise
+vert
+verte
+jaune
+orange
+marron
+beige
+or
+doré
+violet
+violette
+rose
+bordeaux
+marine
+anthracite
+champagne
+blanc nacré
+noir profond

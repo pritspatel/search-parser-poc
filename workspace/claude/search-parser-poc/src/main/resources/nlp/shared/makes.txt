@@ -1,0 +1,41 @@
+Toyota
+Ford
+Honda
+BMW
+Mercedes
+Audi
+Volkswagen
+Chevrolet
+Nissan
+Hyundai
+Kia
+Subaru
+Mazda
+Jeep
+Dodge
+Chrysler
+Buick
+Cadillac
+GMC
+Lexus
+Acura
+Infiniti
+Lincoln
+Volvo
+Land Rover
+Range Rover
+Porsche
+Tesla
+Rivian
+Fiat
+Peugeot
+Renault
+Citroën
+Opel
+Seat
+Skoda
+Dacia
+Alfa Romeo
+Maserati
+Ferrari
+Lamborghini

@@ -1,0 +1,71 @@
+Camry
+Corolla
+RAV4
+Highlander
+Prius
+Tacoma
+Tundra
+F-150
+Mustang
+Explorer
+Escape
+Edge
+F-250
+Civic
+Accord
+CR-V
+Pilot
+HR-V
+Fit
+3 Series
+5 Series
+X3
+X5
+X1
+C-Class
+E-Class
+GLE
+GLC
+A4
+Q5
+Q3
+Golf
+Passat
+Tiguan
+Polo
+Silverado
+Equinox
+Malibu
+Traverse
+Altima
+Sentra
+Rogue
+Maxima
+Pathfinder
+Elantra
+Tucson
+Sonata
+Santa Fe
+Impreza
+Outback
+Forester
+Crosstrek
+CX-5
+Mazda3
+MX-5
+Wrangler
+Grand Cherokee
+Cherokee
+Charger
+Challenger
+Durango
+Ram 1500
+Escalade
+XT5
+Suburban
+Tahoe
+Model 3
+Model Y
+Model S
+Model X
+Cybertruck

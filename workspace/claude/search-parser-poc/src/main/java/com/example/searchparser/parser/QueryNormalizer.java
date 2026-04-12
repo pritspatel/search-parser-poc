@@ -21,9 +21,9 @@ public class QueryNormalizer {
     private static final Pattern SPACE_NUMBER =
         Pattern.compile("(?<![\\d])([1-9]\\d{0,2}(?:\\s\\d{3})+)(?![\\d])");
 
-    // Currency symbols to strip (leave the number)
+    // Currency symbols to strip (leave the number, preserve surrounding spaces)
     private static final Pattern CURRENCY_SYMBOL =
-        Pattern.compile("[$€£]\\s*");
+        Pattern.compile("[$€£]");
 
     public String normalize(String query, String language) {
         if (query == null || query.isBlank()) return "";

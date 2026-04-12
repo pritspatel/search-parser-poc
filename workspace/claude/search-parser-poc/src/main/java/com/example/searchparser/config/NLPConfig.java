@@ -34,8 +34,8 @@ public class NLPConfig {
     @Bean
     public Map<String, Dictionary> sharedDictionaries() throws IOException {
         Map<String, Dictionary> map = new HashMap<>();
-        map.put("VEHICLE_MAKE", loadDictionary("nlp/shared/makes.txt"));
-        map.put("VEHICLE_MODEL", loadDictionary("nlp/shared/models.txt"));
+        map.put("makes", loadDictionary("nlp/shared/makes.txt"));
+        map.put("models", loadDictionary("nlp/shared/models.txt"));
         return map;
     }
 
@@ -44,8 +44,8 @@ public class NLPConfig {
         Map<String, Map<String, Dictionary>> outer = new HashMap<>();
         for (String lang : LANGUAGES) {
             Map<String, Dictionary> inner = new HashMap<>();
-            inner.put("COLOR", loadDictionary("nlp/" + lang + "/colors.txt"));
-            inner.put("BODY_TYPE", loadDictionary("nlp/" + lang + "/body-types.txt"));
+            inner.put("colors", loadDictionary("nlp/" + lang + "/colors.txt"));
+            inner.put("body-types", loadDictionary("nlp/" + lang + "/body-types.txt"));
             outer.put(lang, inner);
         }
         return outer;

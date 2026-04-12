@@ -1,6 +1,7 @@
 package com.example.searchparser.parser;
 
 import com.example.searchparser.model.AttributeRange;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
@@ -23,7 +24,7 @@ public class RuleBasedExtractor {
 
     private final Map<String, Properties> keywordsByLanguage;
 
-    public RuleBasedExtractor(Map<String, Properties> keywordsByLanguage) {
+    public RuleBasedExtractor(@Qualifier("keywordsByLanguage") Map<String, Properties> keywordsByLanguage) {
         this.keywordsByLanguage = keywordsByLanguage;
     }
 

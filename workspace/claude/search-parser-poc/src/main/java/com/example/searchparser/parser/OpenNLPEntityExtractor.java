@@ -4,6 +4,7 @@ import opennlp.tools.dictionary.Dictionary;
 import opennlp.tools.namefind.DictionaryNameFinder;
 import opennlp.tools.util.Span;
 import opennlp.tools.tokenize.WhitespaceTokenizer;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -17,8 +18,8 @@ public class OpenNLPEntityExtractor {
     private final Map<String, Dictionary> sharedDictionaries;
     private final Map<String, Map<String, Dictionary>> langDictionaries;
 
-    public OpenNLPEntityExtractor(Map<String, Dictionary> sharedDictionaries,
-                                   Map<String, Map<String, Dictionary>> langDictionaries) {
+    public OpenNLPEntityExtractor(@Qualifier("sharedDictionaries") Map<String, Dictionary> sharedDictionaries,
+                                   @Qualifier("langDictionaries") Map<String, Map<String, Dictionary>> langDictionaries) {
         this.sharedDictionaries = sharedDictionaries;
         this.langDictionaries = langDictionaries;
     }

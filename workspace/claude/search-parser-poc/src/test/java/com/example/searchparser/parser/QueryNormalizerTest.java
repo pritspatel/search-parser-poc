@@ -65,4 +65,21 @@ class QueryNormalizerTest {
         String result = normalizer.normalize("1HGCM82633A004352 red sedan", "en");
         assertThat(result).contains("1hgcm82633a004352");
     }
+
+    @Test
+    void normalize_vinWithKCharUnchanged() {
+        // VIN containing K — K_SUFFIX must not fire because c follows K (no word boundary)
+        String result = normalizer.normalize("2T1BURHE0KC123456 hatchback", "en");
+        assertThat(result).contains("2t1burhe0kc123456");
+    }
+
+    @Test
+    void normalize_nullQuery_returnsEmpty() {
+        assertThat(normalizer.normalize(null, "en")).isEqualTo("");
+    }
+
+    @Test
+    void normalize_blankQuery_returnsEmpty() {
+        assertThat(normalizer.normalize("   ", "en")).isEqualTo("");
+    }
 }

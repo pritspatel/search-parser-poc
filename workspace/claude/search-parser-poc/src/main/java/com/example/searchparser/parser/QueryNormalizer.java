@@ -26,6 +26,8 @@ public class QueryNormalizer {
         Pattern.compile("[$€£]\\s*");
 
     public String normalize(String query, String language) {
+        if (query == null || query.isBlank()) return "";
+        // language is reserved for Stage 2+ (locale-specific token handling); unused in Stage 1
         String s = query.toLowerCase().trim();
 
         // Strip currency symbols first (so "$30,000" becomes "30,000" before comma stripping)

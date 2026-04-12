@@ -54,25 +54,23 @@ class RuleBasedExtractorTest {
         extractor = new RuleBasedExtractor(Map.of("en", en, "fr", fr));
     }
 
-    // --- VIN ---
+    // --- VIN (tested directly on extractVin — not part of RuleBasedResult) ---
 
     @Test
     void extractVin_validVin() {
-        RuleBasedResult r = extractor.extract("1HGCM82633A004352 red sedan", "en");
-        assertThat(r.vin()).isEqualTo("1HGCM82633A004352");
+        assertThat(extractor.extractVin("1HGCM82633A004352 red sedan"))
+            .isEqualTo("1HGCM82633A004352");
     }
 
     @Test
     void extractVin_notPresent() {
-        RuleBasedResult r = extractor.extract("red suv under 30000", "en");
-        assertThat(r.vin()).isNull();
+        assertThat(extractor.extractVin("red suv under 30000")).isNull();
     }
 
     @Test
     void extractVin_invalidLength_notExtracted() {
         // 16 chars — not a VIN
-        RuleBasedResult r = extractor.extract("1HGCM82633A00435 red", "en");
-        assertThat(r.vin()).isNull();
+        assertThat(extractor.extractVin("1HGCM82633A00435 red")).isNull();
     }
 
     // --- Price ---
@@ -140,6 +138,7 @@ class RuleBasedExtractorTest {
     void extractMileage_under() {
         RuleBasedResult r = extractor.extract("under 50000 miles suv", "en");
         assertThat(r.mileageRange()).isEqualTo(new AttributeRange(null, 50000));
+        assertThat(r.priceRange()).isNull(); // mileage unit prevents double-firing as price
     }
 
     @Test

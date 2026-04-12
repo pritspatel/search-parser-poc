@@ -14,13 +14,16 @@ import java.util.stream.Collectors;
 @Component
 public class RuleBasedExtractor {
 
+    // Applied to all patterns so \b handles Unicode word chars (é, à, ñ, etc.)
+    private static final int UCF = Pattern.UNICODE_CHARACTER_CLASS;
+
     private static final Pattern VIN_PATTERN =
         Pattern.compile("\\b([A-HJ-NPR-Z0-9]{17})\\b", Pattern.CASE_INSENSITIVE);
 
     private static final Pattern YEAR_SINGLE =
-        Pattern.compile("\\b((?:19|20)\\d{2})\\b");
+        Pattern.compile("\\b((?:19|20)\\d{2})\\b", UCF);
     private static final Pattern YEAR_HYPHEN_RANGE =
-        Pattern.compile("\\b((?:19|20)\\d{2})[–-]((?:19|20)\\d{2})\\b");
+        Pattern.compile("\\b((?:19|20)\\d{2})[–-]((?:19|20)\\d{2})\\b", UCF);
 
     private final Map<String, Properties> keywordsByLanguage;
 
@@ -38,16 +41,12 @@ public class RuleBasedExtractor {
     /** Extract all rule-based attributes from a normalised query. */
     public RuleBasedResult extract(String normalized, String language) {
         if (normalized == null || normalized.isBlank()) {
-            return new RuleBasedResult(null, null, null, null, null, null);
+            return new RuleBasedResult(null, null, null, null, null);
         }
         Properties props = keywordsByLanguage.getOrDefault(language,
             keywordsByLanguage.get("en"));
 
-        // VIN extraction also works on normalised query (uppercase result returned)
-        String vin = extractVin(normalized);
-
         return new RuleBasedResult(
-            vin,
             extractPriceRange(normalized, props),
             extractYearRange(normalized, props),
             extractMileageRange(normalized, props),
@@ -62,29 +61,34 @@ public class RuleBasedExtractor {
         String aroundKw  = alt(props, "price.around");
         String underKw   = alt(props, "price.under");
         String overKw    = alt(props, "price.over");
+        String unitKw    = alt(props, "mileage.unit"); // used to exclude mileage matches
 
         // between X and Y  (most specific — check first)
         Pattern between = Pattern.compile(
-            "\\b(?:" + betweenKw + ")\\s+(\\d+)\\s+(?:" + andKw + ")\\s+(\\d+)\\b");
+            "\\b(?:" + betweenKw + ")\\s+(\\d+)\\s+(?:" + andKw + ")\\s+(\\d+)\\b", UCF);
         Matcher m = between.matcher(text);
         if (m.find()) return new AttributeRange(Integer.parseInt(m.group(1)),
                                                 Integer.parseInt(m.group(2)));
 
         // around X  → ±10%
-        Pattern around = Pattern.compile("\\b(?:" + aroundKw + ")\\s+(\\d+)\\b");
+        Pattern around = Pattern.compile("\\b(?:" + aroundKw + ")\\s+(\\d+)\\b", UCF);
         m = around.matcher(text);
         if (m.find()) {
             int v = Integer.parseInt(m.group(1));
             return new AttributeRange((int)(v * 0.9), (int)(v * 1.1));
         }
 
-        // under / less than X
-        Pattern under = Pattern.compile("\\b(?:" + underKw + ")\\s+(\\d+)\\b");
+        // under / less than X — negative lookahead excludes "under 50000 miles" (mileage).
+        // \b after \d+ anchors the full number first, preventing regex backtrack to partial match.
+        String underPattern = unitKw.isBlank()
+            ? "\\b(?:" + underKw + ")\\s+(\\d+)\\b"
+            : "\\b(?:" + underKw + ")\\s+(\\d+)\\b(?!\\s+(?:" + unitKw + ")\\b)";
+        Pattern under = Pattern.compile(underPattern, UCF);
         m = under.matcher(text);
         if (m.find()) return new AttributeRange(null, Integer.parseInt(m.group(1)));
 
         // over / more than X
-        Pattern over = Pattern.compile("\\b(?:" + overKw + ")\\s+(\\d+)\\b");
+        Pattern over = Pattern.compile("\\b(?:" + overKw + ")\\s+(\\d+)\\b", UCF);
         m = over.matcher(text);
         if (m.find()) return new AttributeRange(Integer.parseInt(m.group(1)), null);
 
@@ -101,12 +105,12 @@ public class RuleBasedExtractor {
             Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)));
 
         // newer than / after YEAR
-        Pattern newer = Pattern.compile("\\b(?:" + newerKw + ")\\s+((?:19|20)\\d{2})\\b");
+        Pattern newer = Pattern.compile("\\b(?:" + newerKw + ")\\s+((?:19|20)\\d{2})\\b", UCF);
         m = newer.matcher(text);
         if (m.find()) return new AttributeRange(Integer.parseInt(m.group(1)), null);
 
         // before YEAR
-        Pattern before = Pattern.compile("\\b(?:" + beforeKw + ")\\s+((?:19|20)\\d{2})\\b");
+        Pattern before = Pattern.compile("\\b(?:" + beforeKw + ")\\s+((?:19|20)\\d{2})\\b", UCF);
         m = before.matcher(text);
         if (m.find()) return new AttributeRange(null, Integer.parseInt(m.group(1)));
 
@@ -122,19 +126,22 @@ public class RuleBasedExtractor {
     private AttributeRange extractMileageRange(String text, Properties props) {
         String lowKw   = alt(props, "mileage.low");
         String highKw  = alt(props, "mileage.high");
-        String underKw = alt(props, "price.under"); // reuse price.under keywords
+        String underKw = alt(props, "price.under");
         String unitKw  = alt(props, "mileage.unit");
 
-        if (Pattern.compile("\\b(?:" + lowKw + ")\\b").matcher(text).find())
+        if (Pattern.compile("\\b(?:" + lowKw + ")\\b", UCF).matcher(text).find())
             return new AttributeRange(null, 50000);
 
-        if (Pattern.compile("\\b(?:" + highKw + ")\\b").matcher(text).find())
+        if (Pattern.compile("\\b(?:" + highKw + ")\\b", UCF).matcher(text).find())
             return new AttributeRange(100000, null);
 
-        Pattern underMileage = Pattern.compile(
-            "\\b(?:" + underKw + ")\\s+(\\d+)\\s*(?:" + unitKw + ")?\\b");
-        Matcher m = underMileage.matcher(text);
-        if (m.find()) return new AttributeRange(null, Integer.parseInt(m.group(1)));
+        // Require mileage unit — avoids double-firing with price extraction
+        if (!unitKw.isBlank()) {
+            Pattern underMileage = Pattern.compile(
+                "\\b(?:" + underKw + ")\\s+(\\d+)\\s+(?:" + unitKw + ")\\b", UCF);
+            Matcher m = underMileage.matcher(text);
+            if (m.find()) return new AttributeRange(null, Integer.parseInt(m.group(1)));
+        }
 
         return null;
     }
@@ -146,9 +153,7 @@ public class RuleBasedExtractor {
         for (String[] entry : types) {
             String kw = alt(props, entry[0]);
             if (kw.isBlank()) continue;
-            // UNICODE_CHARACTER_CLASS makes \b Unicode-aware (handles é, è, etc.)
-            Pattern p = Pattern.compile("\\b(?:" + kw + ")\\b",
-                Pattern.UNICODE_CHARACTER_CLASS);
+            Pattern p = Pattern.compile("\\b(?:" + kw + ")\\b", UCF);
             Matcher m = p.matcher(text);
             if (m.find()) return m.group();
         }
@@ -159,13 +164,10 @@ public class RuleBasedExtractor {
         String autoKw   = alt(props, "transmission.automatic");
         String manualKw = alt(props, "transmission.manual");
         // Check automatic first (longer match avoids "auto" in "automatic" issues)
-        // UNICODE_CHARACTER_CLASS makes \b Unicode-aware
-        Pattern autoP = Pattern.compile("\\b(?:" + autoKw + ")\\b",
-            Pattern.UNICODE_CHARACTER_CLASS);
+        Pattern autoP = Pattern.compile("\\b(?:" + autoKw + ")\\b", UCF);
         Matcher m = autoP.matcher(text);
         if (m.find()) return m.group();
-        Pattern manualP = Pattern.compile("\\b(?:" + manualKw + ")\\b",
-            Pattern.UNICODE_CHARACTER_CLASS);
+        Pattern manualP = Pattern.compile("\\b(?:" + manualKw + ")\\b", UCF);
         m = manualP.matcher(text);
         if (m.find()) return m.group();
         return null;

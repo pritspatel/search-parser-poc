@@ -1,0 +1,81 @@
+name: pg-search-poc
+
+services:
+  postgres:
+    image: timescale/timescaledb-ha:pg18
+    container_name: pgsearch-postgres
+    environment:
+      POSTGRES_DB: pgsearch
+      POSTGRES_USER: pgsearch
+      POSTGRES_PASSWORD: pgsearch
+      TZ: UTC
+    command:
+      - postgres
+      - -c
+      - config_file=/etc/postgresql/postgresql.conf
+    volumes:
+      - pgdata:/home/postgres/pgdata/data
+      - ./postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pgsearch -d pgsearch"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 12g
+    networks: [pgnet]
+
+  app:
+    build:
+      context: ..
+      dockerfile: docker/app/Dockerfile
+    container_name: pgsearch-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/pgsearch?reWriteBatchedInserts=true&prepareThreshold=3
+      SPRING_DATASOURCE_USERNAME: pgsearch
+      SPRING_DATASOURCE_PASSWORD: pgsearch
+      JAVA_TOOL_OPTIONS: "-XX:+UseZGC -XX:MaxRAMPercentage=75"
+    ports:
+      - "8080:8080"
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 4g
+    networks: [pgnet]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 60s
+
+  k6:
+    image: grafana/k6:0.54.0
+    container_name: pgsearch-k6
+    profiles: ["perf"]
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - ../k6:/scripts:ro
+    environment:
+      K6_OUT: json=/scripts/out.json
+      BASE_URL: http://app:8080
+    command: ["run", "/scripts/search.js"]
+    networks: [pgnet]
+
+volumes:
+  pgdata: {}
+
+networks:
+  pgnet: {}
